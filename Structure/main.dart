@@ -30,7 +30,7 @@ class HomePage extends StatelessWidget {
 }
 
 class GreetingCard extends StatelessWidget {
-  final string name;
+  final String name;
   const GreetingCard({super.key, required this.name});
 
   @override
