@@ -30,14 +30,24 @@ Widget build(BuildContext context) {
               const CircleAvatar (
                 radius: 32,
                 child: Text("AY" ,
-              
+                style: TextStyle(fontsize: 18, fontweight: fontweight.bold),
+                ),
+                const sizedBox(height: 12),
+                const ElevetedButton(
+                  onPressed: () {},
+                  style: ElevetedButton.styleFrom(
+                    backgroundColor: const Color(),
+                    foregroundColors: Color.white
+                  ),
+                  child: const Text("follow"),
+                ),
               ),
-            ]
+            ],
             
-          )
+          ),
         ),
 
-      )
-    )
-  )
+      ),
+    ),
+  ),
 }
