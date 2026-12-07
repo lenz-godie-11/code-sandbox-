@@ -2,31 +2,29 @@
 // Run the examples with: node Function.js
 //
 // Suggested order, from beginner to advanced:
-// 1. Syntax: statements, expressions, comments, blocks, and semicolons.
-// 2. Variables and types: let/const, primitives, objects, typeof, and dynamic
-//    typing; undefined, null, NaN, truthy/falsy values, and type conversion.
-// 3. Operators: arithmetic, assignment, comparison, strict equality, logical,
-//    ternary, nullish coalescing, optional chaining, and operator precedence.
-// 4. Control flow: if/else, switch, for/while/do loops, for...of, for...in,
-//    break, continue, and choosing the right loop.
-// 5. Built-in values: strings and template literals; Number, BigInt, Math,
-//    Boolean, Date, and Intl.
-// 6. Data structures: arrays and their methods; objects and properties;
-//    destructuring, spread/rest, Map, Set, WeakMap, and WeakSet.
-// 7. Functions: declarations, expressions, arrows, parameters, defaults,
-//    rest parameters, return, callbacks, higher-order functions, and recursion.
-// 8. Scope and function behavior: lexical scope, blocks, hoisting, closures,
-//    `this`, and call/apply/bind.
-// 9. Object model: prototypes, inheritance, classes, static/private members,
-//    getters/setters, property descriptors, and object copying.
-// 10. Language features: symbols, iterables, iterators, generators, and
-//     regular expressions.
-// 11. Reliability: errors, try/catch/finally, custom errors, strict mode,
-//     debugging, and writing tests.
-// 12. Data and organization: JSON, ES modules, imports, and exports.
-// 13. Runtime concepts: execution contexts, the call stack, memory, and
-//     garbage collection.
-// 14. Practice: algorithms, edge cases, readable code, and refactoring.
+// 1. JavaScript and runtimes: ECMAScript, engines, scripts, modules, browsers,
+//    and Node.js; learn which features belong to the language or the runtime.
+// 2. Syntax and values: statements, expressions, variables, primitives,
+//    objects, typeof, undefined, null, NaN, truthiness, and type conversion.
+// 3. Operators and flow: arithmetic, comparison, strict equality, logical and
+//    ternary operators; if/else, switch, loops, break, and continue.
+// 4. Built-in data: strings, numbers, BigInt, Math, Date, Intl, arrays,
+//    objects, destructuring, spread/rest, Map, Set, WeakMap, and WeakSet.
+// 5. Functions: declarations, expressions, arrows, parameters, callbacks,
+//    higher-order functions, recursion, scope, hoisting, closures, and `this`.
+// 6. Object model: prototypes, classes, inheritance, private/static fields,
+//    getters/setters, property descriptors, and object composition.
+// 7. Advanced language features: symbols, iterables, iterators, generators,
+//    regular expressions, JSON, and modules.
+// 8. Errors and quality: exceptions, debugging, tests, performance, security,
+//    readable code, and refactoring.
+// 9. Asynchronous JavaScript: callbacks, the event loop, tasks, Promises,
+//    async/await, and handling failures.
+// 10. Browser JavaScript: DOM, events, forms, fetch/networking, storage, and
+//     browser APIs. The DOM is a browser API, not part of ECMAScript itself.
+// 11. Node.js: modules, npm, process, environment variables, and file APIs.
+// 12. Runtime internals: execution contexts, call stack, memory, and garbage
+//     collection. Practice each topic with small projects and edge cases.
 //
 // This file is a starting map, not an exhaustive reference for every API.
 // Read the explanations in order, run the examples, then practice each topic.
@@ -224,10 +222,88 @@ try {
   console.log("Error handling:", error.message);
 }
 
-// 16. Modules divide programs into files. ES modules use `export` to expose
+// 16. Asynchronous work completes later. A Promise represents its eventual
+// result; `.then`, `.catch`, and `.finally` attach handlers to that result.
+function getLessonData() {
+  return Promise.resolve({ title: "Asynchronous JavaScript" });
+}
+
+getLessonData()
+  .then((data) => console.log("Promise:", data.title))
+  .catch((error) => console.error("Promise error:", error))
+  .finally(() => console.log("Promise settled"));
+
+// `async` functions always return a Promise. `await` pauses that function
+// until a Promise settles; use try/catch to handle a rejected Promise.
+async function showLessonTitle() {
+  try {
+    const data = await getLessonData();
+    console.log("async/await:", data.title);
+  } catch (error) {
+    console.error("Async error:", error);
+  }
+}
+
+showLessonTitle();
+
+// Promise.all waits for all inputs; Promise.race settles with the first one.
+Promise.all([Promise.resolve("one"), Promise.resolve("two")]).then((results) => {
+  console.log("Promise.all:", results);
+});
+
+// JavaScript runs synchronous code first. Promise handlers run as microtasks;
+// timers such as setTimeout run later as tasks (also called macrotasks).
+console.log("Event loop: synchronous start");
+setTimeout(() => console.log("Event loop: timer task"), 0);
+Promise.resolve().then(() => console.log("Event loop: Promise microtask"));
+console.log("Event loop: synchronous end");
+
+// 17. Browser DOM: the Document Object Model represents the page as a tree
+// of nodes. Select elements, read/update text and classes, create elements,
+// and listen for events. This guarded example is safe to run under Node.js.
+if (typeof document !== "undefined") {
+  const demo = document.querySelector("#js-study-demo");
+
+  if (demo) {
+    const button = document.createElement("button");
+    button.textContent = "Click to study";
+    button.addEventListener("click", () => {
+      button.textContent = "Keep practicing!";
+    });
+    demo.append(button);
+  }
+}
+
+// DOM topics to practice in an HTML page:
+// - querySelector/querySelectorAll, textContent, attributes, and classList
+// - createElement, append, remove, and traversing parent/child elements
+// - addEventListener, event.target/currentTarget, bubbling, and delegation
+// - forms, input validation, preventDefault, and accessible interactions
+// Prefer textContent for plain text. Setting untrusted text with innerHTML can
+// create cross-site scripting (XSS) vulnerabilities.
+
+// Browser APIs extend JavaScript. For example, fetch() makes HTTP requests;
+// responses must be checked because HTTP errors do not always reject fetch.
+// Example for browser code (requires an available /api/lessons endpoint):
+//   fetch("/api/lessons")
+//     .then((response) => {
+//       if (!response.ok) throw new Error(`HTTP ${response.status}`);
+//       return response.json();
+//     })
+//     .then((data) => console.log(data))
+//     .catch((error) => console.error(error));
+//
+// Other browser topics: localStorage/sessionStorage, cookies, URL, timers,
+// history, workers, canvas, permissions, and the same-origin/CORS model.
+
+// 18. Modules divide programs into files. ES modules use `export` to expose
 // values and `import` to use them elsewhere. Example syntax:
 //   export const courseName = "JavaScript";
 //   import { courseName } from "./course.js";
+//
+// Node.js topics include npm/package.json, process and environment variables,
+// built-in modules, and file access (for example node:fs). Browser and Node
+// environments provide different APIs even though both run JavaScript.
 //
 // Further topics to study: execution contexts, the call stack, lexical scope,
 // hoisting, strict mode, property descriptors, symbols, memory, and garbage
