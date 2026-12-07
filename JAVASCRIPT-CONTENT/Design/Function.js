@@ -1,5 +1,6 @@
-let stringName "Ashura";
+let stringName = "Ashura";
 
-function(){
-    return stringName ();
+function getName() {
+  return stringName;
 }
+console.log(getName());
