@@ -339,7 +339,7 @@ class Book:
 
 
 class Account:
-    """Example class with a property and a class method constructor."""
+    """Example class with encapsulation, validation, and alternate creation."""
 
     def __init__(self, owner: str, balance: Decimal = Decimal("0.00")) -> None:
         self.owner = owner
@@ -355,6 +355,11 @@ class Account:
             raise ValueError("Deposit must be positive")
         self._balance += amount
 
+    def withdraw(self, amount: Decimal) -> None:
+        if amount <= 0 or amount > self._balance:
+            raise ValueError("Invalid withdrawal")
+        self._balance -= amount
+
     @classmethod
     def empty(cls, owner: str) -> Account:
         return cls(owner)
@@ -365,11 +370,37 @@ class Account:
 
 
 class SavingsAccount(Account):
-    """Inheritance example; derived classes can extend a base class."""
+    """Inheritance example with behavior specialized for savings."""
 
     def __init__(self, owner: str, interest_rate: float) -> None:
         super().__init__(owner)
         self.interest_rate = interest_rate
+
+    def apply_interest(self) -> None:
+        interest = self.balance * Decimal(str(self.interest_rate))
+        if interest > 0:
+            self.deposit(interest)
+
+
+class CheckingAccount(Account):
+    """Override a method while preserving base validation via super()."""
+
+    def withdraw(self, amount: Decimal) -> None:
+        print("Checking withdrawal")
+        super().withdraw(amount)
+
+
+class Library:
+    """Composition example: a library contains and manages books."""
+
+    def __init__(self) -> None:
+        self._books: list[Book] = []
+
+    def add_book(self, book: Book) -> None:
+        self._books.append(book)
+
+    def titles(self) -> list[str]:
+        return [book.title for book in self._books]
 
 
 def demo_classes() -> None:
@@ -377,10 +408,24 @@ def demo_classes() -> None:
     account = Account.empty("Kai")
     account.deposit(Decimal("12.50"))
     savings = SavingsAccount("Mina", 0.02)
+    savings.deposit(Decimal("100.00"))
+    savings.apply_interest()
+
+    # Polymorphism: caller uses the same withdraw operation on both account
+    # types; the checking account overrides the base implementation.
+    accounts: list[Account] = [savings, CheckingAccount("Ari", Decimal("80.00"))]
+    for item in accounts:
+        item.withdraw(Decimal("10.00"))
+        print("Polymorphic account:", item.owner, item.balance)
+
+    library = Library()
+    library.add_book(book)
+
     print("Dataclass:", book)
     print("Class/property:", account.owner, account.balance)
     print("Static method:", Account.currency_name())
     print("Inheritance:", savings.owner, savings.interest_rate)
+    print("Composition:", library.titles())
 
 
 # ---------------------------------------------------------------------------

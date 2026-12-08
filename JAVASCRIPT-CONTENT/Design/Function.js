@@ -178,8 +178,8 @@ const lessonByDay = new Map([
 const uniqueTopics = new Set(["arrays", "objects", "arrays"]);
 console.log("Map and Set:", lessonByDay.get("Monday"), [...uniqueTopics]);
 
-// 12. JavaScript objects use prototypes for shared behavior. Classes provide
-// syntax for creating objects with a shared prototype.
+// 12. Object-oriented programming groups state and behavior. JavaScript
+// classes use prototypes for shared behavior.
 class Animal {
   constructor(name) {
     this.name = name;
@@ -199,6 +199,83 @@ class Dog extends Animal {
 const pet = new Dog("Rex");
 console.log("Class and inheritance:", pet.speak());
 console.log("Prototype:", Object.getPrototypeOf(pet) === Dog.prototype);
+
+// Encapsulation: private fields can only be accessed inside the class.
+// A public method controls how that state changes.
+class BankAccount {
+  #balance;
+
+  constructor(owner, openingBalance = 0) {
+    if (openingBalance < 0) {
+      throw new RangeError("Opening balance cannot be negative");
+    }
+
+    this.owner = owner;
+    this.#balance = openingBalance;
+  }
+
+  get balance() {
+    return this.#balance;
+  }
+
+  deposit(amount) {
+    if (!Number.isFinite(amount) || amount <= 0) {
+      throw new RangeError("Deposit must be a positive finite number");
+    }
+
+    this.#balance += amount;
+  }
+
+  withdraw(amount) {
+    if (!Number.isFinite(amount) || amount <= 0 || amount > this.#balance) {
+      throw new RangeError("Invalid withdrawal");
+    }
+
+    this.#balance -= amount;
+  }
+
+  static createEmpty(owner) {
+    return new BankAccount(owner);
+  }
+}
+
+class SavingsAccount extends BankAccount {
+  constructor(owner, openingBalance, interestRate) {
+    super(owner, openingBalance);
+    this.interestRate = interestRate;
+  }
+
+  applyInterest() {
+    this.deposit(this.balance * this.interestRate);
+  }
+}
+
+const savingsAccount = new SavingsAccount("Mina", 100, 0.02);
+savingsAccount.applyInterest();
+savingsAccount.withdraw(10);
+console.log("OOP encapsulation and inheritance:", savingsAccount.balance);
+
+// Polymorphism: each object can implement the same operation differently.
+const speakers = [new Animal("Bird"), new Dog("Rex")];
+console.log("OOP polymorphism:", speakers.map((animal) => animal.speak()));
+
+// Composition: a cart uses a separate pricing behavior instead of inheriting
+// from a pricing class.
+const pricing = {
+  total(items) {
+    return items.reduce((sum, item) => sum + item.price, 0);
+  },
+};
+
+const shoppingCart = {
+  items: [{ price: 4 }, { price: 6 }],
+  pricing,
+  total() {
+    return this.pricing.total(this.items);
+  },
+};
+
+console.log("OOP composition:", shoppingCart.total());
 
 // 13. Iteration protocols let values work with `for...of`. Generators are a
 // way to create iterators that produce values one at a time.

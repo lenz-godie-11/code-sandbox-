@@ -563,10 +563,29 @@ where the file does not exist.
 
 ---
 
-## Lesson 12: Classes and Object-Oriented Programming
+## Lesson 12: Object-Oriented Programming
 
-A class defines behavior and data for instances. `self` refers to the current
-instance and is written explicitly in instance methods:
+Object-oriented programming (OOP) groups state and behavior into objects.
+Python is multi-paradigm: classes are useful, but functions and built-in data
+structures are often simpler. Use a class when it makes a concept, invariant,
+or shared behavior clearer.
+
+### The four common OOP ideas
+
+- **Encapsulation:** keep state and operations together and protect important
+  invariants through methods and properties.
+- **Abstraction:** provide a small useful interface without requiring callers
+  to know every implementation detail.
+- **Inheritance:** derive a specialized class from a base class when the
+  derived type truly is a kind of the base type.
+- **Polymorphism:** let different objects provide the same operation so the
+  caller can use them without checking their concrete class.
+
+### Instances, initialization, and instance methods
+
+`__init__` initializes an already-created instance. `self` is the conventional
+name for the instance parameter; Python passes it when an instance method is
+called:
 
 ```python
 class Dog:
@@ -581,7 +600,68 @@ dog = Dog("Rex")
 print(dog.speak())
 ```
 
-Use `@dataclass` to reduce boilerplate for classes primarily storing data:
+### Encapsulation with properties and validation
+
+Python does not generally enforce private instance attributes. A single
+leading underscore (such as `_balance`) signals “internal; do not use
+directly” by convention. A property lets a class expose a stable attribute
+interface while validating updates:
+
+```python
+class BankAccount:
+    def __init__(self, owner: str, opening_balance: int = 0):
+        if opening_balance < 0:
+            raise ValueError("Opening balance cannot be negative")
+        self.owner = owner
+        self._balance = opening_balance
+
+    @property
+    def balance(self) -> int:
+        return self._balance
+
+    def deposit(self, amount: int) -> None:
+        if amount <= 0:
+            raise ValueError("Deposit must be positive")
+        self._balance += amount
+
+    def withdraw(self, amount: int) -> None:
+        if amount <= 0 or amount > self._balance:
+            raise ValueError("Invalid withdrawal")
+        self._balance -= amount
+
+
+account = BankAccount("Kai", 50)
+account.deposit(10)
+print(account.balance)
+```
+
+For truly immutable objects, use design constraints such as frozen
+dataclasses, while remembering that nested mutable values may remain mutable.
+Double-leading underscores trigger name mangling; they are not a security
+mechanism.
+
+### Class methods, static methods, and dataclasses
+
+An instance method receives `self`. A class method receives the class as `cls`
+and is often used as an alternate constructor. A static method receives
+neither automatically and is a namespaced function:
+
+```python
+class Account:
+    def __init__(self, owner: str):
+        self.owner = owner
+
+    @classmethod
+    def from_record(cls, record: dict[str, str]) -> "Account":
+        return cls(record["owner"])
+
+    @staticmethod
+    def currency_name() -> str:
+        return "dollars"
+```
+
+Use `@dataclass` for classes primarily storing data; it can generate methods
+such as `__init__` and `__repr__`:
 
 ```python
 from dataclasses import dataclass
@@ -594,17 +674,96 @@ class Book:
     pages: int = 0
 ```
 
-Learn instance methods, class methods (`@classmethod`), static methods
-(`@staticmethod`), properties, inheritance, and special methods such as
-`__repr__` and `__len__`. Prefer composition when one object can use another
-without forming an inheritance hierarchy.
+### Inheritance, overriding, and polymorphism
 
-Python's naming conventions (such as `_internal`) communicate intended use;
-they do not provide strict privacy. Double-leading underscores trigger name
-mangling, not security.
+```python
+class SavingsAccount(BankAccount):
+    def __init__(self, owner: str, opening_balance: int, interest_rate: float):
+        super().__init__(owner, opening_balance)
+        self.interest_rate = interest_rate
 
-**Exercise:** Model a bank account with a balance, deposit, and withdrawal.
-Reject invalid amounts and test boundary cases.
+    def apply_interest(self) -> None:
+        interest = int(self.balance * self.interest_rate)
+        if interest:
+            self.deposit(interest)
+
+
+class CheckingAccount(BankAccount):
+    def withdraw(self, amount: int) -> None:
+        print("Processing checking withdrawal")
+        super().withdraw(amount)
+
+
+accounts: list[BankAccount] = [
+    SavingsAccount("Mina", 100, 0.02),
+    CheckingAccount("Ari", 80),
+]
+for item in accounts:
+    item.withdraw(10)
+    print(item.owner, item.balance)
+```
+
+`super()` delegates to the next class in the method resolution order (MRO).
+Overriding changes or extends inherited behavior. The loop demonstrates
+polymorphism: each account supplies the `withdraw` behavior, and the caller
+uses the same interface.
+
+Python supports multiple inheritance and uses C3 method resolution order to
+decide which implementation is found first. Multiple inheritance can make
+design harder to understand; use it carefully and learn cooperative `super()`
+before building deep hierarchies.
+
+### Composition and protocols
+
+Composition means one object contains or uses another object to do its work.
+It often produces looser coupling than inheritance. Python also supports
+duck typing: code can use an object based on the operations it supports.
+`typing.Protocol` can describe such an interface for static type checkers
+without requiring a shared base class.
+
+```python
+class Printer:
+    def print_text(self, text: str) -> str:
+        return f"Printed: {text}"
+
+
+class Report:
+    def __init__(self, title: str, printer: Printer):
+        self.title = title
+        self.printer = printer
+
+    def print(self) -> str:
+        return self.printer.print_text(self.title)
+```
+
+Prefer composition when a relationship means “uses” rather than “is a.”
+
+### Special methods and object model
+
+Special methods customize built-in operations:
+
+- `__repr__` provides a developer-focused representation.
+- `__str__` provides a user-friendly string.
+- `__eq__` defines equality.
+- `__len__` supports `len(value)`.
+- `__iter__` and `__next__` support iteration.
+- `__enter__` and `__exit__` support `with`.
+- `__getitem__` supports indexing.
+
+Python resolves many operations through these methods. Implement them when
+your class should behave naturally with a built-in operation, not just to add
+more methods.
+
+### OOP exercises
+
+1. Add a transfer method to the account example. Invalid transfers should not
+   partially change either account.
+2. Create two notification classes with a common `send(message)` method and
+   write caller code that works with either object.
+3. Model an order that contains line items using composition.
+4. Add `__repr__` or a dataclass to a class and write tests for its behavior.
+5. Explain whether a new class relationship is “is a” or “uses a,” then
+   choose inheritance or composition accordingly.
 
 ---
 

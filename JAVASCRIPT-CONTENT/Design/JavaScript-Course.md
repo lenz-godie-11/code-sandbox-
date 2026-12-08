@@ -489,49 +489,150 @@ recursion can cause a stack overflow.
 
 ---
 
-## Lesson 10: Prototypes, Classes, and Object-Oriented Design
+## Lesson 10: Object-Oriented Programming, Prototypes, and Classes
 
-Objects can inherit behavior through their prototype chain. A property lookup
-checks the object first, then its prototype, continuing until the chain ends.
-`Object.getPrototypeOf(object)` inspects the direct prototype.
+Object-oriented programming (OOP) organizes code around objects that combine
+state and behavior. JavaScript is prototype-based: an object can inherit from
+another object. Classes are convenient syntax over this prototype system;
+they do not change the underlying inheritance model.
 
-Classes provide syntax for constructing objects and using prototypes:
+### The four common OOP ideas
+
+- **Encapsulation:** keep implementation details behind a small public API.
+  JavaScript `#private` fields enforce private access; a leading underscore is
+  only a convention.
+- **Abstraction:** expose useful operations while hiding how they work. A
+  method such as `withdraw` is a simpler interface than direct balance edits.
+- **Inheritance:** reuse or specialize behavior through a prototype chain.
+  Use `extends` for a true “is-a” relationship.
+- **Polymorphism:** different objects provide the same operation, and caller
+  code can use them through that shared behavior without checking each class.
+
+### A class with encapsulation and validation
 
 ```js
-class Account {
-  #balance = 0;
+class BankAccount {
+  #balance;
 
-  constructor(owner) {
+  constructor(owner, openingBalance = 0) {
+    if (openingBalance < 0) {
+      throw new RangeError("Opening balance cannot be negative");
+    }
     this.owner = owner;
-  }
-
-  deposit(amount) {
-    if (amount <= 0) throw new RangeError("Amount must be positive");
-    this.#balance += amount;
+    this.#balance = openingBalance;
   }
 
   get balance() {
     return this.#balance;
   }
 
-  static create(owner) {
-    return new Account(owner);
+  deposit(amount) {
+    if (!Number.isFinite(amount) || amount <= 0) {
+      throw new RangeError("Deposit must be a positive finite number");
+    }
+    this.#balance += amount;
+  }
+
+  withdraw(amount) {
+    if (!Number.isFinite(amount) || amount <= 0 || amount > this.#balance) {
+      throw new RangeError("Invalid withdrawal");
+    }
+    this.#balance -= amount;
+  }
+
+  static createEmpty(owner) {
+    return new BankAccount(owner);
   }
 }
 
-const account = Account.create("Kai");
-account.deposit(20);
+const account = BankAccount.createEmpty("Kai");
+account.deposit(50);
 console.log(account.owner, account.balance);
 ```
 
-`extends` creates a subclass; call `super(...)` before using `this` in a
-derived constructor. Classes support static members, private fields such as
-`#balance`, and getters/setters. Prefer composition when it models the
-relationship better than inheritance.
+`constructor` initializes each instance. Instance methods live on the class
+prototype and are shared by instances. `static` methods belong to the class,
+not an instance. A getter provides property-like access while keeping control
+over what is exposed. Private fields cannot be read as `account.#balance`
+outside the class body.
 
-Property descriptors control attributes such as writability and
-enumerability. `Object.defineProperty` can define them. `Object.freeze` is
-shallow and does not freeze nested objects automatically.
+### Inheritance, overriding, and polymorphism
+
+```js
+class SavingsAccount extends BankAccount {
+  constructor(owner, openingBalance, interestRate) {
+    super(owner, openingBalance);
+    this.interestRate = interestRate;
+  }
+
+  applyInterest() {
+    this.deposit(this.balance * this.interestRate);
+  }
+}
+
+class CheckingAccount extends BankAccount {
+  withdraw(amount) {
+    console.log("Checking account withdrawal");
+    super.withdraw(amount);
+  }
+}
+
+const accounts = [
+  new SavingsAccount("Mina", 100, 0.02),
+  new CheckingAccount("Ari", 80),
+];
+
+for (const item of accounts) {
+  item.withdraw(10);
+  console.log(item.owner, item.balance);
+}
+```
+
+`extends` sets up prototype inheritance. A derived constructor must call
+`super(...)` before using `this`. A subclass can override a method and use
+`super.method(...)` to call the base implementation. The loop demonstrates
+polymorphism: it calls the appropriate `withdraw` implementation on each
+object.
+
+Do not use inheritance only to share a few lines of code. It couples the
+subclass to its base class and can make behavior difficult to change.
+
+### Composition and object literals
+
+Composition builds a larger behavior from smaller objects. It is often more
+flexible than inheritance:
+
+```js
+const makeNotifier = (send) => ({
+  notify(message) {
+    send(`[notice] ${message}`);
+  },
+});
+
+const consoleNotifier = makeNotifier((message) => console.log(message));
+consoleNotifier.notify("Study composition");
+```
+
+Object literals are useful for simple records and behavior without needing a
+class. Choose the simplest structure that clearly models the problem.
+
+### Prototypes and property descriptors
+
+Property lookup checks an object, then its prototype, continuing up the
+prototype chain. `Object.getPrototypeOf(value)` inspects the direct prototype;
+`Object.create(proto)` creates an object with a chosen prototype.
+`Object.defineProperty` configures descriptor properties such as `writable`,
+`enumerable`, and `configurable`. `Object.freeze` is shallow: nested objects
+are not automatically frozen.
+
+### OOP practice
+
+1. Add a `transferTo(otherAccount, amount)` operation and ensure invalid
+   transfers do not partially modify either account.
+2. Create two payment methods with a common `pay(amount)` operation and write
+   code that can use either one without checking its class.
+3. Model a shopping cart by composing it with a pricing or discount object.
+4. Explain when composition is clearer than `extends`.
 
 ---
 
