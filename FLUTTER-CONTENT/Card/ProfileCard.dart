@@ -1,53 +1,57 @@
-import 'package: flutter/material.dart';
+import 'package:flutter/material.dart';
 
-void main() => runApp (const MaterialApp (
-  debugShowCheckedModeBanner: false,
-  home: ProfileScreenCard()
-  )
-);
-
-class ProfileScreenCard extends StatelessWidget {
-
-  const ProfileScreenCard({super.key});
+void main() {
+  runApp(
+    const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: ProfileScreenCard(),
+    ),
+  );
 }
 
+class ProfileScreenCard extends StatelessWidget {
+  const ProfileScreenCard({super.key});
 
-//build the profileCard 
-
-@override 
-
-Widget build(BuildContext context) {
-  return scaffold (
-    backgroundColor: const Color ()
-    body: Center (
-      child: Card(
-        Shape: RoundRectangleBorder(borderRadius: borderRadius.circular(16)),
-        child: Padding (
-          paddng: const EdgeInsets.all(24),
-          child: Column (
-            mainAxisSize: MainAxisSize.min,
-            children : [
-              const CircleAvatar (
-                radius: 32,
-                child: Text("AY" ,
-                style: TextStyle(fontsize: 18, fontweight: fontweight.bold),
-                ),
-                const sizedBox(height: 12),
-                const ElevetedButton(
-                  onPressed: () {},
-                  style: ElevetedButton.styleFrom(
-                    backgroundColor: const Color(),
-                    foregroundColors: Color.white
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
+      body: Center(
+        child: Card(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const CircleAvatar(
+                  radius: 32,
+                  backgroundColor: Color(0xFFD6E4FF),
+                  child: Text(
+                    'AY',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF1D4ED8),
+                    ),
                   ),
-                  child: const Text("follow"),
                 ),
-              ),
-            ],
-            
+                const SizedBox(height: 12),
+                const Text(
+                  'Amina Yusuf',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 4),
+                const Text('Flutter Developer'),
+                const SizedBox(height: 16),
+                ElevatedButton(onPressed: () {}, child: const Text('Follow')),
+              ],
+            ),
           ),
         ),
-
       ),
-    ),
-  ),
+    );
+  }
 }
