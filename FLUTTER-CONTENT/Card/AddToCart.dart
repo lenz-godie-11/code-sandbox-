@@ -6,8 +6,18 @@ void main() {
   );
 }
 
-class AddToCart extends StatelessWidget {
+class AddToCart extends StatefulWidget {
   const AddToCart({super.key});
+
+  @override
+  State<AddToCart> createState() => _AddToCartState();
+}
+
+class _AddToCartState extends State<AddToCart> {
+  static const int _unitPrice = 79;
+  int _quantity = 1;
+
+  int get _totalPrice => _unitPrice * _quantity;
 
   @override
   Widget build(BuildContext context) {
@@ -45,17 +55,64 @@ class AddToCart extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 const Text(
-                  '\$79',
+                  '\$79 each',
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconButton(
+                      onPressed: _quantity > 1
+                          ? () {
+                              setState(() {
+                                _quantity--;
+                              });
+                            }
+                          : null,
+                      tooltip: 'Decrease quantity',
+                      icon: const Icon(Icons.remove_circle_outline),
+                    ),
+                    SizedBox(
+                      width: 40,
+                      child: Text(
+                        '$_quantity',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () {
+                        setState(() {
+                          _quantity++;
+                        });
+                      },
+                      tooltip: 'Increase quantity',
+                      icon: const Icon(Icons.add_circle_outline),
+                    ),
+                  ],
+                ),
+                Center(
+                  child: Text(
+                    'Total: \$$_totalPrice',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 16),
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: () {
+                      final itemLabel = _quantity == 1 ? 'item' : 'items';
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Headphones added to cart'),
+                        SnackBar(
+                          content: Text(
+                            'Added $_quantity $itemLabel to cart. '
+                            'Total: \$$_totalPrice',
+                          ),
                         ),
                       );
                     },
