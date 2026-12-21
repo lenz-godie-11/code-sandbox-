@@ -20,6 +20,7 @@ class ChartMessagePreview extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Card(
+            // ListTile aligns an avatar, message details, and timestamp.
             child: ListTile(
               leading: const CircleAvatar(
                 backgroundColor: Color(0xFFD6E4FF),

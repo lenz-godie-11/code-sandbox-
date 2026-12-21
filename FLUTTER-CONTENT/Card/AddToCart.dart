@@ -14,6 +14,7 @@ class AddToCart extends StatefulWidget {
 }
 
 class _AddToCartState extends State<AddToCart> {
+  // Keep the quantity as state and derive the total to avoid duplicate data.
   static const int _unitPrice = 79;
   int _quantity = 1;
 
@@ -63,6 +64,7 @@ class _AddToCartState extends State<AddToCart> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     IconButton(
+                      // Disable decrement at one so the cart cannot be empty.
                       onPressed: _quantity > 1
                           ? () {
                               setState(() {
@@ -107,6 +109,7 @@ class _AddToCartState extends State<AddToCart> {
                   child: ElevatedButton(
                     onPressed: () {
                       final itemLabel = _quantity == 1 ? 'item' : 'items';
+                      // Show the current quantity and calculated total as feedback.
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(

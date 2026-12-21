@@ -25,6 +25,7 @@ class DestinationCardScreen extends StatelessWidget {
             width: 300,
             child: Stack(
               children: [
+                // Stack layers the image placeholder, favorite badge, and caption.
                 Container(
                   color: const Color(0xFFD6E4FF),
                   alignment: Alignment.center,

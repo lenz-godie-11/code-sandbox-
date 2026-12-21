@@ -19,6 +19,7 @@ class CardWidgetExamples extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          // Each helper builds a different reusable card-style UI pattern.
           _buildStatsCard(),
           const SizedBox(height: 16),
           _buildSkillsCard(),
@@ -29,6 +30,7 @@ class CardWidgetExamples extends StatelessWidget {
     );
   }
 
+  // Use a Row to display several compact profile statistics side by side.
   Widget _buildStatsCard() {
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -62,6 +64,7 @@ class CardWidgetExamples extends StatelessWidget {
     );
   }
 
+  // Wrap lets skill chips flow onto another line when space is limited.
   Widget _buildSkillsCard() {
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -92,6 +95,7 @@ class CardWidgetExamples extends StatelessWidget {
     );
   }
 
+  // A decorated Container can present a simple order status without a Card.
   Widget _buildOrderStatus() {
     return Container(
       padding: const EdgeInsets.all(16),
