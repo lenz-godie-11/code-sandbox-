@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 
+// runApp attaches the root widget tree to the Flutter engine.
 void main() => runApp(const MyApp());
 
 class MyApp extends StatelessWidget {
@@ -30,6 +31,7 @@ class HomePage extends StatelessWidget {
 }
 
 class GreetingCard extends StatelessWidget {
+  // Required data lets this reusable widget display different names.
   final String name;
   const GreetingCard({super.key, required this.name});
 

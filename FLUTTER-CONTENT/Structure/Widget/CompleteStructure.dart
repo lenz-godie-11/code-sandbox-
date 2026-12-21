@@ -13,6 +13,7 @@ class AllVisualQuestionsApp extends StatefulWidget {
 }
 
 class _AllVisualQuestionsAppState extends State<AllVisualQuestionsApp> {
+  // This index selects which visual example is currently displayed.
   int _selectedIndex = 0;
 
   final List<String> _titles = [
@@ -34,6 +35,7 @@ class _AllVisualQuestionsAppState extends State<AllVisualQuestionsApp> {
 
   @override
   Widget build(BuildContext context) {
+    // Keep the examples in the same order as the dropdown titles.
     final List<Widget> screens = [
       _wrapComponent(const Question1ProfileCard()),
       _wrapComponent(const Question2ProductCard()),
@@ -61,6 +63,7 @@ class _AllVisualQuestionsAppState extends State<AllVisualQuestionsApp> {
             _titles.length,
             (i) => DropdownMenuItem(value: i, child: Text(_titles[i])),
           ),
+          // Updating the index rebuilds the app with the newly selected example.
           onChanged: (val) => setState(() => _selectedIndex = val!),
         ),
         actions: [
@@ -227,6 +230,7 @@ class Question4DarkModeCard extends StatefulWidget {
 }
 
 class _Question4DarkModeCardState extends State<Question4DarkModeCard> {
+  // The switch and label both read this local state.
   bool isDark = true;
 
   @override
@@ -269,6 +273,7 @@ class Question5Counter extends StatefulWidget {
 }
 
 class _Question5CounterState extends State<Question5Counter> {
+  // setState updates this value and refreshes the displayed count.
   int count = 3;
 
   @override

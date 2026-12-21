@@ -12,7 +12,8 @@ class VisualTestScreen extends StatelessWidget {
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          // --- Paste any of the Card snippets from Pages 4-6 right here ---
+          // This screen previews one card component centered on a neutral canvas.
+          // Paste any of the Card snippets from Pages 4-6 here to compare designs.
           child: Card(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
