@@ -18,6 +18,7 @@ class ApiStateDemo extends StatefulWidget {
 
 class _ApiStateDemoState extends State<ApiStateDemo> {
   late Future<Post> _post;
+  bool _isPostSaved = false;
 
   @override
   void initState() {
@@ -28,6 +29,12 @@ class _ApiStateDemoState extends State<ApiStateDemo> {
   void _reloadPost() {
     setState(() {
       _post = fetchPost();
+    });
+  }
+
+  void _toggleSaved() {
+    setState(() {
+      _isPostSaved = !_isPostSaved;
     });
   }
 
@@ -85,6 +92,14 @@ class _ApiStateDemoState extends State<ApiStateDemo> {
                     Text(post.body),
                     const SizedBox(height: 12),
                     Text('Post #${post.id}'),
+                    const SizedBox(height: 16),
+                    OutlinedButton.icon(
+                      onPressed: _toggleSaved,
+                      icon: Icon(
+                        _isPostSaved ? Icons.bookmark : Icons.bookmark_border,
+                      ),
+                      label: Text(_isPostSaved ? 'Saved' : 'Save post'),
+                    ),
                   ],
                 ),
               ),
