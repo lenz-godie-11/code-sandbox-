@@ -17,23 +17,29 @@ class ApiStateDemo extends StatefulWidget {
 }
 
 class _ApiStateDemoState extends State<ApiStateDemo> {
+  // Keep the request in state so FutureBuilder can show its current result.
   late Future<Post> _post;
+
+  // This is local UI state; it is not saved to the server.
   bool _isPostSaved = false;
 
   @override
   void initState() {
     super.initState();
+    // Load the first post once when this screen is created.
     _post = fetchPost();
   }
 
   void _reloadPost() {
     setState(() {
+      // Replacing the Future starts a fresh request and rebuilds FutureBuilder.
       _post = fetchPost();
     });
   }
 
   void _toggleSaved() {
     setState(() {
+      // setState tells Flutter to redraw with the updated bookmark state.
       _isPostSaved = !_isPostSaved;
     });
   }
@@ -51,6 +57,7 @@ class _ApiStateDemoState extends State<ApiStateDemo> {
           ),
         ],
       ),
+      // FutureBuilder displays loading, error, or success UI for this request.
       body: FutureBuilder<Post>(
         future: _post,
         builder: (context, snapshot) {
@@ -93,6 +100,7 @@ class _ApiStateDemoState extends State<ApiStateDemo> {
                     const SizedBox(height: 12),
                     Text('Post #${post.id}'),
                     const SizedBox(height: 16),
+                    // The icon and label reflect the current local state.
                     OutlinedButton.icon(
                       onPressed: _toggleSaved,
                       icon: Icon(
@@ -118,6 +126,7 @@ class Post {
   final String title;
   final String body;
 
+  // Convert the API's JSON fields into a typed Post object.
   factory Post.fromJson(Map<String, dynamic> json) {
     return Post(
       id: json['id'] as int,
@@ -127,6 +136,7 @@ class Post {
   }
 }
 
+// Fetch one post; thrown errors are handled by FutureBuilder's error state.
 Future<Post> fetchPost() async {
   final response = await http.get(
     Uri.https('jsonplaceholder.typicode.com', '/posts/1'),
