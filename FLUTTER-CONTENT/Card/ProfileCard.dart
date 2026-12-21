@@ -26,7 +26,7 @@ class ProfileScreenCard extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                  // CircleAvatar uses initials as a simple profile-image fallback.
+                // CircleAvatar uses initials as a simple profile-image fallback.
                 const CircleAvatar(
                   radius: 32,
                   backgroundColor: Color(0xFFD6E4FF),
