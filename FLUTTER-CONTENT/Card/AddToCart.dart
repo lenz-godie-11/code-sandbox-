@@ -52,106 +52,107 @@ class _AddToCartState extends State<AddToCart> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                Container(
-                  height: 140,
-                  width: double.infinity,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE0E7FF),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: const Icon(
-                    Icons.headphones,
-                    size: 56,
-                    color: Color(0xFF3730A3),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'Headphones',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  '\$79 each',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    IconButton(
-                      onPressed: _quantity > 1
-                          ? () => _setQuantity(_quantity - 1)
-                          : null,
-                      tooltip: 'Decrease quantity',
-                      icon: const Icon(Icons.remove_circle_outline),
+                  Container(
+                    height: 140,
+                    width: double.infinity,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE0E7FF),
+                      borderRadius: BorderRadius.circular(16),
                     ),
-                    SizedBox(
-                      width: 72,
-                      child: TextFormField(
-                        controller: _quantityController,
-                        keyboardType: TextInputType.number,
-                        textAlign: TextAlign.center,
-                        decoration: const InputDecoration(
-                          labelText: 'Quantity',
-                          isDense: true,
+                    child: const Icon(
+                      Icons.headphones,
+                      size: 56,
+                      color: Color(0xFF3730A3),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Headphones',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    '\$79 each',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      IconButton(
+                        onPressed: _quantity > 1
+                            ? () => _setQuantity(_quantity - 1)
+                            : null,
+                        tooltip: 'Decrease quantity',
+                        icon: const Icon(Icons.remove_circle_outline),
+                      ),
+                      SizedBox(
+                        width: 100,
+                        child: TextFormField(
+                          controller: _quantityController,
+                          keyboardType: TextInputType.number,
+                          textAlign: TextAlign.center,
+                          decoration: const InputDecoration(
+                            labelText: 'Quantity',
+                            errorMaxLines: 2,
+                            isDense: true,
+                          ),
+                          onChanged: (value) {
+                            setState(() {
+                              _quantity = int.tryParse(value) ?? 0;
+                            });
+                          },
+                          validator: (value) {
+                            final quantity = int.tryParse(value ?? '');
+                            if (quantity == null) {
+                              return 'Enter a whole number';
+                            }
+                            if (quantity < 1) {
+                              return 'Enter at least 1';
+                            }
+                            return null;
+                          },
                         ),
-                        onChanged: (value) {
-                          setState(() {
-                            _quantity = int.tryParse(value) ?? 0;
-                          });
-                        },
-                        validator: (value) {
-                          final quantity = int.tryParse(value?.trim() ?? '');
-                          if (quantity == null) {
-                            return 'Enter a whole number';
-                          }
-                          if (quantity < 1) {
-                            return 'Enter at least 1';
-                          }
-                          return null;
-                        },
+                      ),
+                      IconButton(
+                        onPressed: () => _setQuantity(_quantity + 1),
+                        tooltip: 'Increase quantity',
+                        icon: const Icon(Icons.add_circle_outline),
+                      ),
+                    ],
+                  ),
+                  Center(
+                    child: Text(
+                      'Total: \$$_totalPrice',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                    IconButton(
-                      onPressed: () => _setQuantity(_quantity + 1),
-                      tooltip: 'Increase quantity',
-                      icon: const Icon(Icons.add_circle_outline),
-                    ),
-                  ],
-                ),
-                Center(
-                  child: Text(
-                    'Total: \$$_totalPrice',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      if (!_formKey.currentState!.validate()) {
-                        return;
-                      }
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        if (!_formKey.currentState!.validate()) {
+                          return;
+                        }
 
-                      final itemLabel = _quantity == 1 ? 'item' : 'items';
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            'Added $_quantity $itemLabel to cart. '
-                            'Total: \$$_totalPrice',
+                        final itemLabel = _quantity == 1 ? 'item' : 'items';
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'Added $_quantity $itemLabel to cart. '
+                              'Total: \$$_totalPrice',
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                    child: const Text('Add to Cart'),
+                        );
+                      },
+                      child: const Text('Add to Cart'),
+                    ),
                   ),
-                ),
                 ],
               ),
             ),
