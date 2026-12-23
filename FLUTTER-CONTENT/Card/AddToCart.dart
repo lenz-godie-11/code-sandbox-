@@ -14,11 +14,26 @@ class AddToCart extends StatefulWidget {
 }
 
 class _AddToCartState extends State<AddToCart> {
-  // Keep the quantity as state and derive the total to avoid duplicate data.
+  final _formKey = GlobalKey<FormState>();
+  final _quantityController = TextEditingController(text: '1');
+
   static const int _unitPrice = 79;
   int _quantity = 1;
 
   int get _totalPrice => _unitPrice * _quantity;
+
+  @override
+  void dispose() {
+    _quantityController.dispose();
+    super.dispose();
+  }
+
+  void _setQuantity(int quantity) {
+    _quantityController.text = '$quantity';
+    setState(() {
+      _quantity = quantity;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,10 +46,12 @@ class _AddToCartState extends State<AddToCart> {
           ),
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                 Container(
                   height: 140,
                   width: double.infinity,
@@ -64,31 +81,41 @@ class _AddToCartState extends State<AddToCart> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     IconButton(
-                      // Disable decrement at one so the cart cannot be empty.
                       onPressed: _quantity > 1
-                          ? () {
-                              setState(() {
-                                _quantity--;
-                              });
-                            }
+                          ? () => _setQuantity(_quantity - 1)
                           : null,
                       tooltip: 'Decrease quantity',
                       icon: const Icon(Icons.remove_circle_outline),
                     ),
                     SizedBox(
-                      width: 40,
-                      child: Text(
-                        '$_quantity',
+                      width: 72,
+                      child: TextFormField(
+                        controller: _quantityController,
+                        keyboardType: TextInputType.number,
                         textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.titleMedium,
+                        decoration: const InputDecoration(
+                          labelText: 'Quantity',
+                          isDense: true,
+                        ),
+                        onChanged: (value) {
+                          setState(() {
+                            _quantity = int.tryParse(value) ?? 0;
+                          });
+                        },
+                        validator: (value) {
+                          final quantity = int.tryParse(value?.trim() ?? '');
+                          if (quantity == null) {
+                            return 'Enter a whole number';
+                          }
+                          if (quantity < 1) {
+                            return 'Enter at least 1';
+                          }
+                          return null;
+                        },
                       ),
                     ),
                     IconButton(
-                      onPressed: () {
-                        setState(() {
-                          _quantity++;
-                        });
-                      },
+                      onPressed: () => _setQuantity(_quantity + 1),
                       tooltip: 'Increase quantity',
                       icon: const Icon(Icons.add_circle_outline),
                     ),
@@ -108,8 +135,11 @@ class _AddToCartState extends State<AddToCart> {
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: () {
+                      if (!_formKey.currentState!.validate()) {
+                        return;
+                      }
+
                       final itemLabel = _quantity == 1 ? 'item' : 'items';
-                      // Show the current quantity and calculated total as feedback.
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(
@@ -122,7 +152,8 @@ class _AddToCartState extends State<AddToCart> {
                     child: const Text('Add to Cart'),
                   ),
                 ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
